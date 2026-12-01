@@ -1,0 +1,80 @@
+=== LOCAL FIXTURE TESTS (no live Stripe, no real payments) ===
+Started: 2026-12-01T22:52:24+05:30
+
+[2026-12-01T22:52:24+05:30] CASE=valid
+  command: python sign_and_send.py valid
+  response: {"timestamp": 1796145744.5145898, "case": "valid", "http_status": 200, "body": "{\"status\": \"forwarded\"}"}
+  receipts before=0 after=1 delta=1 | expected HTTP=200 expected delta=1 | PASS
+
+[2026-12-01T22:52:25+05:30] CASE=duplicate
+  command: python sign_and_send.py duplicate
+  response: {"timestamp": 1796145745.1908133, "case": "duplicate", "http_status": 200, "body": "{\"status\": \"duplicate\", \"forwarded\": false}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=200 expected delta=0 | PASS
+
+[2026-12-01T22:52:25+05:30] CASE=bad_signature
+  command: python sign_and_send.py bad_signature
+  response: {"timestamp": 1796145745.866368, "case": "bad_signature", "http_status": 401, "body": "{\"error\": \"invalid or missing signature\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=401 expected delta=0 | PASS
+
+[2026-12-01T22:52:26+05:30] CASE=stale
+  command: python sign_and_send.py stale
+  response: {"timestamp": 1796145746.5275989, "case": "stale", "http_status": 401, "body": "{\"error\": \"invalid or missing signature\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=401 expected delta=0 | PASS
+
+[2026-12-01T22:52:27+05:30] CASE=future
+  command: python sign_and_send.py future
+  response: {"timestamp": 1796145747.1703906, "case": "future", "http_status": 401, "body": "{\"error\": \"invalid or missing signature\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=401 expected delta=0 | PASS
+
+[2026-12-01T22:52:27+05:30] CASE=malformed
+  command: python sign_and_send.py malformed
+  response: {"timestamp": 1796145747.8681643, "case": "malformed", "http_status": 400, "body": "{\"error\": \"malformed JSON\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=400 expected delta=0 | PASS
+
+[2026-12-01T22:52:28+05:30] CASE=wrong_type
+  command: python sign_and_send.py wrong_type
+  response: {"timestamp": 1796145748.5143647, "case": "wrong_type", "http_status": 200, "body": "{\"status\": \"ignored\", \"reason\": \"event type not handled\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=200 expected delta=0 | PASS
+
+[2026-12-01T22:52:29+05:30] CASE=unpaid
+  command: python sign_and_send.py unpaid
+  response: {"timestamp": 1796145749.162368, "case": "unpaid", "http_status": 422, "body": "{\"error\": \"payment not completed\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=422 expected delta=0 | PASS
+
+[2026-12-01T22:52:29+05:30] CASE=mismatch
+  command: python sign_and_send.py mismatch
+  response: {"timestamp": 1796145749.8190422, "case": "mismatch", "http_status": 422, "body": "{\"error\": \"transaction does not match reference\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=422 expected delta=0 | PASS
+
+[2026-12-01T22:52:30+05:30] CASE=missing
+  command: python sign_and_send.py missing
+  response: {"timestamp": 1796145750.472667, "case": "missing", "http_status": 400, "body": "{\"error\": \"missing or invalid field: currency\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=400 expected delta=0 | PASS
+
+[2026-12-01T22:52:30+05:30] CASE=receiver_failure
+  command: python sign_and_send.py receiver_failure
+  response: {"timestamp": 1796145751.1521356, "case": "receiver_failure", "http_status": 502, "body": "{\"error\": \"receiver returned status 503\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=502 expected delta=0 | PASS
+
+[2026-12-01T22:52:31+05:30] CASE=timeout
+  command: python sign_and_send.py timeout
+  response: {"timestamp": 1796145753.8184955, "case": "timeout", "http_status": 504, "body": "{\"error\": \"receiver timeout\"}"}
+  receipts before=1 after=1 delta=0 | expected HTTP=504 expected delta=0 | PASS
+
+=== RETRY REGRESSION (receiver flags removed, same event IDs) ===
+[2026-12-01T22:52:34+05:30] RETRY CASE=receiver_failure
+  response: {"http_status": 200, "body": "{\"status\": \"forwarded\"}"}
+  receipts before=1 after=2 delta=1 (expected HTTP 200, delta 1)
+
+[2026-12-01T22:52:34+05:30] RETRY CASE=timeout
+  response: {"http_status": 200, "body": "{\"status\": \"forwarded\"}"}
+  receipts before=2 after=3 delta=1 (expected HTTP 200, delta 1)
+
+Finished: 2026-12-01T22:52:34+05:30
+
+
+=== SANITIZED SAMPLE NOTIFICATION (from receipts.jsonl) ===
+{"session_id": "cs_local_001", "customer_email": "contact1@example.invalid", "amount_total": 15000, "currency": "inr"}
+
+Note: local receipts.jsonl delivery evidence only; not a Slack or Stripe receipt.
+All tests used local fixtures. No live Stripe credentials or real payments were used.

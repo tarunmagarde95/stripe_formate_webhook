@@ -1,0 +1,5 @@
+processed_events.txt
+receipts.jsonl
+__pycache__/
+.env
+*.flag

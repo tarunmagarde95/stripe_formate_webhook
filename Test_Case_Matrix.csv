@@ -1,0 +1,13 @@
+Case,Command,Expected HTTP,Expected new receipts,Actual HTTP,Actual receipt delta,Timestamp,Result,Evidence
+valid,python sign_and_send.py valid,200,1,200,1,2026-12-01T22:52:24+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+duplicate,python sign_and_send.py duplicate,200,0,200,0,2026-12-01T22:52:25+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+bad_signature,python sign_and_send.py bad_signature,401,0,401,0,2026-12-01T22:52:25+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+stale,python sign_and_send.py stale,401,0,401,0,2026-12-01T22:52:26+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+future,python sign_and_send.py future,401,0,401,0,2026-12-01T22:52:27+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+malformed,python sign_and_send.py malformed,400,0,400,0,2026-12-01T22:52:27+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+wrong_type,python sign_and_send.py wrong_type,200,0,200,0,2026-12-01T22:52:28+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+unpaid,python sign_and_send.py unpaid,422,0,422,0,2026-12-01T22:52:29+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+mismatch,python sign_and_send.py mismatch,422,0,422,0,2026-12-01T22:52:29+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+missing,python sign_and_send.py missing,400,0,400,0,2026-12-01T22:52:30+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+receiver_failure,python sign_and_send.py receiver_failure,502,0,502,0,2026-12-01T22:52:30+05:30,PASS,testing_logs.txt + receipts.jsonl line count
+timeout,python sign_and_send.py timeout,504,0,504,0,2026-12-01T22:52:31+05:30,PASS,testing_logs.txt + receipts.jsonl line count
